@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Home Piece Healer 专业调色系统 | Pro Color Matcher</title>
+    <style>
+
+        *{margin:0;padding:0;box-sizing:border-box;color:#f8fbff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC",system-ui,sans-serif;}
+        :root{--bg:#030813;--panel:#07111f;--panel2:#0a1628;--line:rgba(96,165,250,.28);--cyan:#14e6ff;--blue:#1d8cff;--violet:#9b5cff;--green:#18d890;--red:#ff4f73;--yellow:#f5c84b;}
+        body{min-height:100vh;background:radial-gradient(circle at 18% 0%,rgba(36,99,235,.28),transparent 34%),radial-gradient(circle at 90% 18%,rgba(126,58,242,.22),transparent 32%),linear-gradient(180deg,#020713 0%,#040915 55%,#03060d 100%);padding-bottom:104px;}
+        body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px);background-size:28px 28px;opacity:.08;}
+        .container{max-width:480px;margin:0 auto;padding:14px 12px 120px;position:relative;}
+        .top-bar{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px;gap:10px;}
+        #pageTitle{font-size:19px;font-weight:750;letter-spacing:.2px;line-height:1.2;color:#fff;text-shadow:0 0 18px rgba(61,158,255,.28);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .lang-btn,.cam-switch,.snap-btn,.save-pre,.show-history{border:1px solid rgba(148,163,184,.22);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border-radius:999px;padding:7px 12px;font-size:13px;color:#eaf2ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 24px rgba(0,0,0,.22);white-space:nowrap;}
+        .lang-btn{flex:0 0 auto;min-width:78px;}
+        .tool-row{display:none;}
+        .btn-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 14px;}
+        button{border:none;border-radius:14px;padding:12px 10px;font-weight:650;font-size:14px;letter-spacing:.2px;color:#fff;background:rgba(15,23,42,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 25px rgba(0,0,0,.28);}
+        button.open-cam{background:linear-gradient(180deg,rgba(37,99,235,.75),rgba(7,26,62,.8));border:1px solid rgba(59,130,246,.65);box-shadow:0 0 22px rgba(37,99,235,.32),inset 0 1px 0 rgba(255,255,255,.2);}
+        button.lock{background:linear-gradient(180deg,rgba(20,184,166,.58),rgba(5,35,44,.86));border:1px solid rgba(45,212,191,.55);box-shadow:0 0 22px rgba(20,184,166,.28),inset 0 1px 0 rgba(255,255,255,.18);}
+        button.snapshot-red{background:linear-gradient(180deg,rgba(124,58,237,.62),rgba(35,18,65,.88));border:1px solid rgba(167,139,250,.52);box-shadow:0 0 22px rgba(139,92,246,.28),inset 0 1px 0 rgba(255,255,255,.16);}
+        .cam-wrap{position:relative;width:100%;height:222px;background:#01040a;border-radius:18px;overflow:hidden;border:1px solid rgba(88,166,255,.25);box-shadow:0 0 0 1px rgba(255,255,255,.03),0 0 32px rgba(37,99,235,.16),inset 0 0 42px rgba(0,0,0,.6);margin-bottom:14px;}
+        #video{width:100%;height:100%;object-fit:cover;display:block;filter:contrast(1.06) saturate(.92) brightness(.78);}
+        #canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+        .tip-box{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center;background:linear-gradient(135deg,rgba(8,18,32,.92),rgba(9,14,28,.78));border:1px solid rgba(96,165,250,.24);border-radius:18px;padding:14px;margin:0 0 14px;box-shadow:0 0 30px rgba(37,99,235,.16),inset 0 1px 0 rgba(255,255,255,.08);}
+        .match-circle{--match-angle:0deg;width:122px;height:122px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#071423 0%,#050912 55%,#02050b 100%);position:relative;box-shadow:0 0 28px rgba(14,165,233,.36),inset 0 0 22px rgba(96,165,250,.18);}
+        .match-circle:before{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from -90deg,#22d3ee 0deg,#3b82f6 calc(var(--match-angle) * .55),#8b5cf6 var(--match-angle),rgba(148,163,184,.16) var(--match-angle),rgba(148,163,184,.16) 360deg);filter:drop-shadow(0 0 8px rgba(34,211,238,.45));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));}
+        .match-number{font-size:44px;font-weight:800;color:#f7fbff;line-height:1;text-shadow:0 0 14px rgba(125,211,252,.52);}
+        .match-label{font-size:15px;font-weight:650;color:#7dd3fc;margin-top:6px;}
+        .match-desc{font-size:10px;color:#93a4bc;position:absolute;bottom:12px;display:none;}
+        .tip-content{min-width:0;}
+        .tip-title{font-size:16px;font-weight:720;color:#eaf6ff;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+        .tip-title:before{content:"◌";color:#7dd3fc;text-shadow:0 0 12px #38bdf8;}
+        .tip-line{display:none;}
+        .tip-main{font-size:14px;line-height:1.55;color:#f8fbff;white-space:normal;overflow:visible;min-height:auto;text-overflow:clip;}
+        .tip-sub{font-size:13px;line-height:1.55;color:#d6e5f7;margin-top:4px;white-space:normal;overflow:visible;min-height:auto;text-overflow:clip;}
+        .status-text{font-size:12px;color:#93a4bc;margin-top:6px}.status-error{color:#fb7185}.status-ok{color:#34d399}
+        .ratio-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;}
+        .color-item{min-height:84px;background:linear-gradient(180deg,rgba(20,30,48,.84),rgba(7,12,23,.9));border:1px solid rgba(148,163,184,.18);border-radius:14px;padding:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 22px rgba(0,0,0,.24);overflow:hidden;}
+        .color-item:nth-child(1){border-color:rgba(244,63,94,.35);box-shadow:0 0 18px rgba(244,63,94,.08),inset 0 1px 0 rgba(255,255,255,.08)}
+        .color-item:nth-child(2){border-color:rgba(234,179,8,.35);box-shadow:0 0 18px rgba(234,179,8,.08),inset 0 1px 0 rgba(255,255,255,.08)}
+        .color-item:nth-child(3){border-color:rgba(59,130,246,.48);box-shadow:0 0 22px rgba(59,130,246,.18),inset 0 1px 0 rgba(255,255,255,.08)}
+        .color-item:nth-child(4){border-color:rgba(148,163,184,.18)}
+        .color-item:nth-child(5){border-color:rgba(226,232,240,.28)}
+        .color-item:nth-child(6){border-color:rgba(34,197,94,.38);box-shadow:0 0 22px rgba(34,197,94,.13),inset 0 1px 0 rgba(255,255,255,.08)}
+        .color-name{font-size:13px;color:#cbd5e1;margin-bottom:6px;}
+        .color-val{font-size:24px;font-weight:780;color:#d9e8ff;letter-spacing:.5px;}
+        .large-color-label{font-size:30px;font-weight:820;color:#e5efff;line-height:1.15;margin:auto;align-self:center;text-shadow:0 0 18px rgba(96,165,250,.28);}
+        .bar{height:5px;background:rgba(148,163,184,.18);border-radius:999px;margin-top:9px;overflow:hidden}.bar div{height:100%;border-radius:999px}.bar-fill-red{background:linear-gradient(90deg,#fb7185,#ef4444)}.bar-fill-yellow{background:linear-gradient(90deg,#facc15,#eab308)}.bar-fill-blue{background:#3b82f6}.bar-fill-black{background:#d1d5db}.bar-fill-white{background:#f8fafc}.bar-fill-green{background:#22c55e}
+        .grid-flip-card{padding:0;min-height:84px;perspective:1000px;cursor:pointer;background:transparent}.grid-flip-card .flip-inner{height:100%;min-height:84px;transition:transform .6s;transform-style:preserve-3d}.grid-flip-card.flipped .flip-inner{transform:rotateY(180deg)}.flip-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:10px;background:linear-gradient(180deg,rgba(20,30,48,.84),rgba(7,12,23,.9));display:flex;flex-direction:column;justify-content:center}.flip-back{transform:rotateY(180deg);display:block}.grid-flip-card .bar{width:100%}
+        .color-compare{display:grid;grid-template-columns:1fr 52px 1fr;gap:8px;align-items:center;background:linear-gradient(180deg,rgba(8,18,32,.88),rgba(5,10,20,.86));border:1px solid rgba(59,130,246,.24);border-radius:16px;padding:10px;margin:12px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 22px rgba(59,130,246,.12);}
+        .preview-card{background:transparent;padding:0;border-radius:0}.preview-card p{font-size:13px;color:#cbd5e1;margin-bottom:6px}.color-preview{width:100%;height:42px;border-radius:8px;border:1px solid rgba(148,163,184,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);margin:4px 0 8px}.preview-rgb{font-size:12px;color:#9fb0c8;word-break:break-word}.swap-preview-btn{grid-column:2;justify-self:center;align-self:center;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(37,99,235,.34),rgba(7,18,32,.9));border:1px solid rgba(96,165,250,.32);box-shadow:0 0 18px rgba(59,130,246,.25);color:#eaf6ff;font-size:20px;padding:0;cursor:pointer}.target-preview-card{grid-column:1}.current-preview-card{grid-column:3}
+        p[data-zh="目标色 RGB"],.rgb-input{display:none;}
+        .history-panel{display:none;margin-top:14px;background:linear-gradient(180deg,rgba(8,18,32,.88),rgba(5,10,20,.86));border:1px solid rgba(59,130,246,.24);border-radius:16px;padding:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 22px rgba(59,130,246,.12);}
+        .history-panel.show-panel{display:block;}
+        .history-panel h3{font-size:15px;margin-bottom:10px;color:#eaf6ff;}
+        .record-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.record-card{background:#101827;border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:10px}.record-swatch{width:100%;height:42px;border-radius:8px;margin-bottom:8px}.record-time{font-size:11px;color:#8b94a7;margin-bottom:6px}.record-meta{font-size:12px;color:#c9d1de;line-height:1.5}
+        .modal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}.modal-box{background:#101827;width:100%;max-width:400px;border-radius:16px;padding:16px;border:1px solid rgba(148,163,184,.22)}.preset-list{max-height:200px;overflow-y:auto;margin:10px 0}.preset-item{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid rgba(148,163,184,.18);align-items:center}.preset-name{flex:1}.preset-del{background:#7f1d1d;padding:4px 8px;border-radius:8px}.modal-btns{display:flex;gap:8px;margin-top:10px}.modal-btns button{flex:1}
+        #snap-canvas{display:none}.bottom-toolbar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(456px,calc(100vw - 24px));height:76px;border-radius:24px;background:linear-gradient(180deg,rgba(16,26,43,.78),rgba(4,9,18,.92));border:1px solid rgba(96,165,250,.2);backdrop-filter:blur(18px);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;z-index:40;box-shadow:0 12px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}.bottom-toolbar .nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:12px;color:#aab7cc;text-decoration:none}.bottom-toolbar .nav-icon{font-size:22px;color:#c7d2fe;line-height:1}.bottom-toolbar .active .nav-icon{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#0ea5e9 0%,#1d4ed8 58%,rgba(29,78,216,.08) 100%);box-shadow:0 0 28px rgba(14,165,233,.56);color:#fff}.bottom-toolbar .active span{color:#7dd3fc;font-weight:650;margin-top:-8px}
+        @media(max-width:390px){.tip-box{grid-template-columns:112px 1fr;gap:10px}.match-circle{width:104px;height:104px}.match-number{font-size:38px}.btn-bar{gap:6px}.ratio-grid{gap:6px}.color-item{padding:8px}.large-color-label{font-size:25px}}
+
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 顶部标题与语言切换 -->
+    <div class="top-bar">
+        <h2 id="pageTitle">Home Piece Healer 专业调色系统</h2>
+        <button class="lang-btn" id="switchLang">English</button>
+    </div>
+
+    <!-- 工具快捷栏：切摄像头、截图、保存预设、历史 -->
+    <div class="tool-row">
+        <button class="cam-switch" id="switchCam" data-zh="切换前后置" data-en="Switch Cam">切换前后置</button>
+        <button class="snap-btn" id="snapShot" data-zh="截图保存" data-en="Screenshot">截图保存</button>
+        <button class="save-pre" id="openPresetModal" data-zh="调色预设" data-en="Presets">调色预设</button>
+        <button class="show-history" id="toggleHistory" data-zh="历史记录" data-en="History">历史记录</button>
+    </div>
+
+    <!-- 主操作按钮 -->
+    <div class="btn-bar">
+        <button id="openCam" class="open-cam" data-zh="打开摄像头" data-en="Open Camera">打开摄像头</button>
+        <button id="lockTarget" class="lock" data-zh="锁定目标色" data-en="Lock Target Color">锁定目标色</button>
+        <button id="snapShotMain" class="snap-btn snapshot-red" data-zh="截图保存" data-en="Screenshot">截图保存</button>
+    </div>
+
+    <!-- 摄像头画面 - 固定高度不变形 -->
+    <div class="cam-wrap">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="canvas"></canvas>
+    </div>
+    <canvas id="snap-canvas"></canvas>
+
+    <!-- 匹配度&提示 -->
+    <div class="tip-box">
+        <div class="match-circle" id="matchCircle">
+            <div class="match-number" id="deltaE">0</div>
+            <div class="match-label" id="matchLabel" data-zh="匹配度" data-en="Match">匹配度</div>
+            <div class="match-desc" id="matchDesc">（未开始）</div>
+        </div>
+        <div class="tip-content">
+            <div class="tip-title" id="tipTitle" data-zh="下一步建议" data-en="Next step">下一步建议</div>
+            <div id="suggestMain" class="tip-main" data-zh="请打开摄像头并锁定目标色" data-en="Please open camera and lock target color">请打开摄像头并锁定目标色</div>
+            <div id="suggestSub" class="tip-sub" data-zh="少量多次，建议先加一半。" data-en="Add in small amounts; start with half of the suggestion.">少量多次，建议先加一半。</div>
+            <div id="camStatus" class="status-text"></div>
+        </div>
+    </div>
+
+    <!-- 6色颜料通道：第一排红黄蓝，第二排黑白绿 -->
+    <div class="ratio-grid">
+        <div class="color-item">
+            <div class="color-name" data-zh="红 PR254" data-en="Red PR254">红 PR254</div>
+            <div class="color-val" id="redRatio">0.00%</div>
+            <div class="bar"><div class="bar-fill-red" id="redBar" style="width:0%"></div></div>
+        </div>
+        <div class="color-item">
+            <div class="color-name" data-zh="黄 PY109" data-en="Yellow PY109">黄 PY109</div>
+            <div class="color-val" id="yellowRatio">0.00%</div>
+            <div class="bar"><div class="bar-fill-yellow" id="yellowBar" style="width:0%"></div></div>
+        </div>
+        <div class="color-item grid-flip-card" id="blueFlipCard" onclick="toggleRatioFlip('blueFlipCard')">
+            <div class="flip-inner">
+                <div class="flip-face flip-front">
+                    <div class="large-color-label" data-zh="蓝 PB15" data-en="Blue PB15">蓝 PB15</div>
+                </div>
+                <div class="flip-face flip-back">
+                    <div class="color-name" data-zh="蓝 PB15" data-en="Blue PB15">蓝 PB15</div>
+                    <div class="color-val" id="blueRatio">0.00%</div>
+                    <div class="bar"><div class="bar-fill-blue" id="blueBar" style="width:0%"></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="color-item">
+            <div class="color-name" data-zh="黑 PBk7" data-en="Black PBk7">黑 PBk7</div>
+            <div class="color-val" id="blackRatio">0.00%</div>
+            <div class="bar"><div class="bar-fill-black" id="blackBar" style="width:0%"></div></div>
+        </div>
+        <div class="color-item">
+            <div class="color-name" data-zh="白 PW6" data-en="White PW6">白 PW6</div>
+            <div class="color-val" id="whiteRatio">0.00%</div>
+            <div class="bar"><div class="bar-fill-white" id="whiteBar" style="width:0%"></div></div>
+        </div>
+        <div class="color-item grid-flip-card" id="greenFlipCard" onclick="toggleRatioFlip('greenFlipCard')">
+            <div class="flip-inner">
+                <div class="flip-face flip-front">
+                    <div class="large-color-label" data-zh="绿 PG7" data-en="Green PG7">绿 PG7</div>
+                </div>
+                <div class="flip-face flip-back">
+                    <div class="color-name" data-zh="绿 PG7" data-en="Green PG7">绿 PG7</div>
+                    <div class="color-val" id="greenRatio">0.00%</div>
+                    <div class="bar"><div class="bar-fill-green" id="greenBar" style="width:0%"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 目标色与当前色：左右分栏 -->
+    <div class="color-compare" id="colorCompareWrap">
+        <div class="preview-card target-preview-card">
+            <p id="targetPreviewTitle" data-zh="锁定目标色" data-en="Locked Target">锁定目标色</p>
+            <div class="color-preview" id="targetColorPreview" style="background:rgb(74,65,42)"></div>
+            <div class="preview-rgb" id="targetRgbText">RGB(74,65,42)</div>
+        </div>
+        <button type="button" class="swap-preview-btn" id="swapTargetCurrentBtn" aria-label="Swap">↔</button>
+        <div class="preview-card current-preview-card">
+            <p id="currentPreviewTitle" data-zh="当前实时色" data-en="Live Current">当前实时色</p>
+            <div class="color-preview" id="currentColorPreview" style="background:rgb(0,0,0)"></div>
+            <div class="preview-rgb" id="currentRgbText">RGB(0,0,0)</div>
+        </div>
+    </div>
+
+    <!-- 手动RGB目标设置 -->
+    <p data-zh="目标色 RGB" data-en="Target RGB">目标色 RGB</p>
+    <div class="rgb-input">
+        <input type="number" id="rIn" placeholder="R" min="0" max="255" value="74">
+        <input type="number" id="gIn" placeholder="G" min="0" max="255" value="65">
+        <input type="number" id="bIn" placeholder="B" min="0" max="255" value="42">
+    </div>
+
+    <div class="history-panel" id="targetRecordPanel">
+        <h3 id="targetRecordTitle" data-zh="目标色记录卡片" data-en="Target Color Cards">目标色记录卡片</h3>
+        <div id="targetRecordList" class="record-grid"></div>
+    </div>
+
+    <!-- 历史记录面板 -->
+    <div class="history-panel" id="historyPanel">
+        <h3 data-zh="调色历史记录" data-en="Mix History">调色历史记录</h3>
+        <div id="historyList" class="preset-list"></div>
+    </div>
+
+    <!-- 每次打开识别记录 -->
+    <div class="history-panel" id="recognitionPanel">
+        <h3 data-zh="识别打开记录" data-en="Recognition Open Records">识别打开记录</h3>
+        <div id="recognitionList" class="preset-list"></div>
+    </div>
+</div>
+
+<nav class="bottom-toolbar" aria-label="底部工具栏">
+    <a class="nav-item" id="navWorkbench" href="#"><div class="nav-icon">▦</div><span>工作台</span></a>
+    <a class="nav-item" id="navSample" href="#"><div class="nav-icon">⌁</div><span>采样</span></a>
+    <a class="nav-item active" id="navSuggest" href="tel:+642902603622"><div class="nav-icon">◌</div><span>建议</span></a>
+    <a class="nav-item" id="navRecord" href="#"><div class="nav-icon">▣</div><span>记录</span></a>
+    <a class="nav-item" id="navMine" href="#"><div class="nav-icon">○</div><span>我的</span></a>
+</nav>
+
+<!-- 预设弹窗 -->
+<div class="modal" id="presetModal">
+    <div class="modal-box">
+        <h3 data-zh="调色预设库" data-en="Mix Presets">调色预设库</h3>
+        <div class="preset-list" id="presetList"></div>
+        <input type="text" id="newPresetName" placeholder="预设名称 / Preset Name" style="width:100%;padding:8px;margin:8px 0;background:#333;border:none;border-radius:4px;">
+        <div class="modal-btns">
+            <button id="saveNewPreset" data-zh="保存当前为预设" data-en="Save Current">保存当前为预设</button>
+            <button id="closePresetModal" style="background:#666" data-zh="关闭" data-en="Close">关闭</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ====================== 1. 多语言配置 ======================
+const langPack = {
+    zh:{
+        title:"Home Piece Healer 专业调色系统",
+        switchBtn:"English",
+        deltaEText:"匹配度ΔE：",
+        diffTip:"（差值越大色差越大）",
+        initTip:"请打开摄像头，对准目标色后点击“锁定目标色”",
+        nextStep:"下一步建议",
+        matchLabel:"匹配度",
+        matchNotStarted:"（未开始）",
+        matchVeryClose:"（很接近）",
+        matchClose:"（较接近）",
+        matchSomewhatFar:"（有差距）",
+        matchFar:"（差很多）",
+        matchScoreLabel:"匹配度",
+        suggestInitMain:"请打开摄像头并锁定目标色",
+        suggestInitSub:"少量多次，建议先加一半。",
+        tipFine:"色差很小，轻微微调即可",
+        rgbLabel:"目标色 RGB（可手动修改）",
+        redName:"红 PR254",
+        yellowName:"黄 PY109",
+        blueName:"蓝 PB15",
+        greenName:"绿 PG7",
+        blackName:"黑 PBk7",
+        whiteName:"白 PW6",
+        targetText:"目标",
+        currentText:"当前",
+        liveTargetTitle:"目标实时色",
+        lockedTargetTitle:"锁定目标色",
+        currentLiveTitle:"当前实时色",
+        openCam:"打开摄像头",
+        openFront:"打开前置",
+        openRear:"打开后置",
+        stop:"停止",
+        lock:"锁定目标色",
+        unlock:"恢复实时拍摄",
+        switchCam:"切换前后置",
+        snapShot:"截图保存",
+        presetBtn:"调色预设",
+        historyBtn:"历史记录",
+        presetTitle:"调色预设库",
+        savePreset:"保存当前为预设",
+        close:"关闭",
+        emptyPreset:"暂无保存预设",
+        emptyHistory:"暂无调色记录",
+        snapSuccess:"截图已下载",
+        lockAlert:"目标色已锁定，当前色继续实时对比；再按一次可恢复目标实时拍摄",
+        unlockAlert:"已恢复目标实时拍摄",
+        camDenied:"权限拒绝：请允许浏览器相机权限\n⚠️本地文件file://无法使用，请用本地服务器打开",
+        savePresetEmpty:"请输入预设名称",
+        delConfirm:"确定删除该预设？",
+        errNoApi:"当前浏览器不支持摄像头API，请更换Chrome/Edge/系统浏览器",
+        errSecure:"非安全上下文，file://本地文件禁止调用摄像头，请用http://localhost服务器打开",
+        suggestPrefix:"建议：",
+        noSuggest:"当前已经比较接近，可轻微微调",
+        add:"加",
+        reduce:"减",
+        targetCardsTitle:"目标色记录卡片",
+        targetCardsEmpty:"暂无目标色记录",
+        clickViewRatio:"点击查看比例",
+        tapClose:"再次点击返回",
+        targetLabel:"目标",
+        currentLabel:"当前",
+        lockedAt:"锁定时间",
+        openingCam:"正在打开摄像头……",
+        camReady:"",
+        camNeedHttps:"摄像头需要 HTTPS 网站或 localhost。请上传到 Netlify / GitHub Pages 后打开，不要直接双击 HTML。",
+        camFallback:"正在尝试备用摄像头模式……",
+        camFailed:"摄像头打开失败：",
+        fullShotSuccess:"全屏内容截图已下载",
+        strengthStrong:"强",
+        strengthMedium:"中",
+        strengthWeak:"弱",
+        priority:"优先",
+        smallAmount:"少量"
+    },
+    en:{
+        title:"Home Piece Healer Mix System",
+        switchBtn:"Chinese",
+        deltaEText:"Delta E:",
+        diffTip:"(Higher = bigger difference)",
+        initTip:"Open camera, aim at the target, then tap Lock Target Color",
+        nextStep:"Next step",
+        matchLabel:"Match",
+        matchNotStarted:" (not started)",
+        matchVeryClose:" (very close)",
+        matchClose:" (close)",
+        matchSomewhatFar:" (some difference)",
+        matchFar:" (far off)",
+        matchScoreLabel:"Match",
+        suggestInitMain:"Please open camera and lock target color",
+        suggestInitSub:"Add in small amounts; start with half of the suggestion.",
+        tipFine:"Small delta E, minor fine-tune only",
+        rgbLabel:"Target RGB (editable)",
+        redName:"Red PR254",
+        yellowName:"Yellow PY109",
+        blueName:"Blue PB15",
+        greenName:"Green PG7",
+        blackName:"Black PBk7",
+        whiteName:"White PW6",
+        targetText:"Target",
+        currentText:"Current",
+        liveTargetTitle:"Live Target",
+        lockedTargetTitle:"Locked Target",
+        currentLiveTitle:"Live Current",
+        openCam:"Open Camera",
+        openFront:"Open Front",
+        openRear:"Open Rear",
+        stop:"Stop",
+        lock:"Lock Target Color",
+        unlock:"Resume Live Target",
+        switchCam:"Switch Cam",
+        snapShot:"Screenshot",
+        presetBtn:"Presets",
+        historyBtn:"History",
+        presetTitle:"Mix Presets Library",
+        savePreset:"Save Current",
+        close:"Close",
+        emptyPreset:"No saved presets",
+        emptyHistory:"No mix history yet",
+        snapSuccess:"Screenshot downloaded",
+        lockAlert:"Target locked. Current stays live. Tap again to resume live target capture.",
+        unlockAlert:"Live target capture resumed",
+        camDenied:"Permission denied: allow camera access\n⚠️Local file file:// blocked, use localhost server",
+        savePresetEmpty:"Enter preset name first",
+        delConfirm:"Delete this preset?",
+        errNoApi:"Browser not support camera API, use Chrome/Edge",
+        errSecure:"Insecure context, file:// blocked, use localhost http server",
+        suggestPrefix:"Suggestion:",
+        noSuggest:"Already quite close. Only minor adjustment needed",
+        add:"Add",
+        reduce:"Reduce",
+        targetCardsTitle:"Target Color Cards",
+        targetCardsEmpty:"No target color cards yet",
+        clickViewRatio:"Tap to view ratio",
+        tapClose:"Tap again to close",
+        targetLabel:"Target",
+        currentLabel:"Current",
+        lockedAt:"Locked",
+        openingCam:"Opening camera...",
+        camReady:"",
+        camNeedHttps:"Camera requires an HTTPS site or localhost. Upload to Netlify / GitHub Pages; do not open the HTML file directly.",
+        camFallback:"Trying fallback camera mode...",
+        camFailed:"Camera failed: ",
+        fullShotSuccess:"Full-page screenshot downloaded",
+        strengthStrong:"strong",
+        strengthMedium:"medium",
+        strengthWeak:"weak",
+        priority:"Priority",
+        smallAmount:"Small amount"
+    }
+};
+let currentLang = "zh";
+// 语言切换
+function switchLanguage(lang){
+    currentLang = lang;
+    const p = langPack[lang];
+    document.getElementById("pageTitle").innerText = p.title;
+    document.getElementById("switchLang").innerText = p.switchBtn;
+    document.getElementById("tipTitle").innerText = p.nextStep;
+    document.getElementById("matchLabel").innerText = p.matchLabel;
+    document.getElementById("diffTip") && (document.getElementById("diffTip").innerText = p.diffTip);
+    if(!stream){
+        document.getElementById("suggestMain").innerText = p.suggestInitMain;
+        document.getElementById("suggestSub").innerText = p.suggestInitSub;
+        document.getElementById("matchDesc").innerText = p.matchNotStarted;
+    }
+    document.querySelector('[data-zh="目标色 RGB"]').innerText = p.rgbLabel;
+    updatePreviewTitles();
+    document.querySelector('[data-zh="红 PR254"]').innerText = p.redName;
+    document.querySelector('[data-zh="黄 PY109"]').innerText = p.yellowName;
+    document.querySelector('[data-zh="蓝 PB15"]').innerText = p.blueName;
+    document.querySelector('[data-zh="绿 PG7"]').innerText = p.greenName;
+    document.querySelector('[data-zh="黑 PBk7"]').innerText = p.blackName;
+    document.querySelector('[data-zh="白 PW6"]').innerText = p.whiteName;
+    document.getElementById("lockTarget").innerText = targetLocked ? p.unlock : p.lock;
+    document.getElementById("snapShotMain").innerText = p.snapShot;
+    document.querySelector("#presetModal h3").innerText = p.presetTitle;
+    document.getElementById("saveNewPreset").innerText = p.savePreset;
+    document.getElementById("closePresetModal").innerText = p.close;
+    document.querySelector("#historyPanel h3").innerText = p.historyBtn;
+    document.getElementById("targetRecordTitle").innerText = p.targetCardsTitle;
+    document.querySelectorAll('[data-zh][data-en]').forEach(el => {
+        if(!['suggestMain','suggestSub'].includes(el.id)) el.innerText = currentLang === 'zh' ? el.dataset.zh : el.dataset.en;
+    });
+    updateCameraToggleButton();
+    renderTargetCards();
+    renderHistory();
+}
+document.getElementById("switchLang").onclick = ()=>switchLanguage(currentLang==="zh"?"en":"zh");
+
+// ====================== 2. CIE-Lab ΔE 精准色差算法 ======================
+function rgbToLab(r,g,b){
+    r /=255; g/=255; b/=255;
+    r = r>0.04045 ? Math.pow((r+0.055)/1.055,2.4) : r/12.92;
+    g = g>0.04045 ? Math.pow((g+0.055)/1.055,2.4) : g/12.92;
+    b = b>0.04045 ? Math.pow((b+0.055)/1.055,2.4) : b/12.92;
+    let x = r*0.4124 + g*0.3576 + b*0.1805;
+    let y = r*0.2127 + g*0.7152 + b*0.0722;
+    let z = r*0.0193 + g*0.1192 + b*0.9503;
+    x /= 0.95047; y /=1.00000; z /=1.08883;
+    x = x>0.008856 ? Math.cbrt(x) : (7.787*x)+(16/116);
+    y = y>0.008856 ? Math.cbrt(y) : (7.787*y)+(16/116);
+    z = z>0.008856 ? Math.cbrt(z) : (7.787*z)+(16/116);
+    const L = (116*y)-16;
+    const a = 500*(x-y);
+    const bVal = 200*(y-z);
+    return {L,a,b:bVal};
+}
+function calcDeltaE(r1,g1,b1,r2,g2,b2){
+    const lab1 = rgbToLab(r1,g1,b1);
+    const lab2 = rgbToLab(r2,g2,b2);
+    const dL = lab1.L - lab2.L;
+    const da = lab1.a - lab2.a;
+    const db = lab1.b - lab2.b;
+    return Math.sqrt(dL*dL + da*da + db*db);
+}
+
+// ====================== 3. 全局变量 ======================
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const snapCanvas = document.getElementById('snap-canvas');
+const snapCtx = snapCanvas.getContext('2d');
+let stream = null;
+let animId = null;
+let useFrontCam = false; // 默认后置摄像头
+// 取色框比例
+const leftSampleBox = { x:0.16, y:0.36, w:0.10, h:0.10 };
+const rightSampleBox = { x:0.69, y:0.36, w:0.10, h:0.10 };
+let targetOnRight = false;
+function getTargetBox(){ return targetOnRight ? rightSampleBox : leftSampleBox; }
+function getCurrentBox(){ return targetOnRight ? leftSampleBox : rightSampleBox; }
+let targetRGB = { r:74, g:65, b:42 };
+let liveTargetRGB = { r:74, g:65, b:42 };
+let currentRGB = { r:0, g:0, b:0 };
+let targetLocked = false;
+// 本地存储预设&历史
+let mixPresets = JSON.parse(localStorage.getItem("colorPresets") || "[]");
+let mixHistory = JSON.parse(localStorage.getItem("colorHistory") || "[]");
+let targetCards = JSON.parse(localStorage.getItem("targetColorCards") || "[]");
+let recognitionRecords = JSON.parse(localStorage.getItem("recognitionRecords") || "[]");
+
+
+function getDeviceInfo(){
+    const ua = navigator.userAgent || '';
+    let device = '未知设备';
+    if(/iPhone/i.test(ua)) device = 'iPhone';
+    else if(/iPad/i.test(ua)) device = 'iPad';
+    else if(/Android/i.test(ua)) device = 'Android Phone';
+    else if(/Macintosh/i.test(ua)) device = 'Mac / iPadOS';
+    else if(/Windows/i.test(ua)) device = 'Windows';
+    const browser = /CriOS|Chrome/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : /Firefox/i.test(ua) ? 'Firefox' : 'Browser';
+    return `${device} · ${browser} · ${window.screen.width}×${window.screen.height}`;
+}
+
+function saveRecognitionRecord(action='打开识别'){
+    const rec = {
+        id: Date.now(),
+        action,
+        time: new Date().toLocaleString(),
+        device: getDeviceInfo(),
+        location: '定位未授权或未获取',
+        lat:null,
+        lng:null
+    };
+    recognitionRecords.unshift(rec);
+    if(recognitionRecords.length > 80) recognitionRecords.pop();
+    localStorage.setItem('recognitionRecords', JSON.stringify(recognitionRecords));
+    renderRecognitionRecords();
+
+    if(navigator.geolocation){
+        navigator.geolocation.getCurrentPosition(pos=>{
+            rec.lat = pos.coords.latitude;
+            rec.lng = pos.coords.longitude;
+            rec.location = `${rec.lat.toFixed(5)}, ${rec.lng.toFixed(5)}`;
+            const idx = recognitionRecords.findIndex(x=>x.id===rec.id);
+            if(idx >= 0) recognitionRecords[idx] = rec;
+            localStorage.setItem('recognitionRecords', JSON.stringify(recognitionRecords));
+            renderRecognitionRecords();
+        },()=>{}, {enableHighAccuracy:false, timeout:3000, maximumAge:600000});
+    }
+}
+
+function renderRecognitionRecords(){
+    const wrap = document.getElementById('recognitionList');
+    if(!wrap) return;
+    if(recognitionRecords.length === 0){
+        wrap.innerHTML = `<div class="history-empty">${currentLang==='zh'?'暂无识别打开记录':'No recognition records yet'}</div>`;
+        return;
+    }
+    wrap.innerHTML = recognitionRecords.map(item=>`
+        <div class="history-item">
+            <div><b>${item.action || (currentLang==='zh'?'打开识别':'Open recognition')}</b></div>
+            <div>${currentLang==='zh'?'时间':'Time'}：${item.time}</div>
+            <div>${currentLang==='zh'?'设备':'Device'}：${item.device}</div>
+            <div>${currentLang==='zh'?'地点':'Location'}：${item.location || (currentLang==='zh'?'未获取':'Unavailable')}</div>
+        </div>
+    `).join('');
+}
+
+function hideAllPanels(){
+    ['targetRecordPanel','historyPanel','recognitionPanel'].forEach(id=>{
+        const el = document.getElementById(id);
+        if(el) el.classList.remove('show-panel');
+    });
+}
+function showPanel(id){
+    hideAllPanels();
+    const el = document.getElementById(id);
+    if(el){
+        el.classList.add('show-panel');
+        el.scrollIntoView({behavior:'smooth', block:'nearest'});
+    }
+}
+function setActiveNav(id){
+    document.querySelectorAll('.bottom-toolbar .nav-item').forEach(a=>a.classList.remove('active'));
+    const el = document.getElementById(id);
+    if(el) el.classList.add('active');
+}
+
+// ====================== 4. 摄像头控制（修复画面变形） ======================
+function resizeCanvas(){
+    canvas.width = canvas.parentElement.offsetWidth;
+    canvas.height = canvas.parentElement.offsetHeight;
+}
+function setCamStatus(message, type=""){
+    const el = document.getElementById('camStatus');
+    if(!el) return;
+    el.className = 'status-text' + (type ? ' status-' + type : '');
+    el.innerText = message || '';
+}
+
+function updateCameraToggleButton(){
+    const p = langPack[currentLang];
+    const btn = document.getElementById('openCam');
+    if(!btn) return;
+    if(!stream){
+        btn.innerText = p.openCam;
+    }else if(useFrontCam){
+        btn.innerText = p.openRear;
+    }else{
+        btn.innerText = p.openFront;
+    }
+}
+
+function getMatchScore(delta){
+    return Math.max(0, Math.min(100, Math.round(100 - delta * 2.5)));
+}
+
+function getMatchDescText(score){
+    const p = langPack[currentLang];
+    if(score >= 95) return p.matchVeryClose;
+    if(score >= 80) return p.matchClose;
+    if(score >= 60) return p.matchSomewhatFar;
+    return p.matchFar;
+}
+
+function setSuggestionLines(mainText, subText){
+    document.getElementById('suggestMain').innerText = mainText;
+    document.getElementById('suggestSub').innerText = subText;
+}
+
+function isColorFlipped(cardId){
+    const el = document.getElementById(cardId);
+    return !!(el && el.classList.contains('flipped'));
+}
+
+// 打开摄像头 / 前后置切换
+async function startOrSwitchCamera(){
+    const p = langPack[currentLang];
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+        setCamStatus(p.errNoApi, "error");
+        alert(p.errNoApi);
+        return;
+    }
+    const isLocalhost = ["localhost", "127.0.0.1", "::1"].includes(location.hostname);
+    if(location.protocol !== "https:" && !isLocalhost){
+        setCamStatus(p.camNeedHttps, "error");
+        alert(p.camNeedHttps);
+        return;
+    }
+
+    // 如果已经打开，则点击按钮直接切换前后置。
+    if(stream){
+        useFrontCam = !useFrontCam;
+    }else{
+        useFrontCam = false; // 默认先开后置
+    }
+
+    setCamStatus(p.openingCam);
+
+    if(stream){
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+    }
+
+    try{
+        try{
+            stream = await navigator.mediaDevices.getUserMedia({
+                audio:false,
+                video: {
+                    facingMode: useFrontCam ? 'user' : { ideal: 'environment' },
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                }
+            });
+        }catch(firstErr){
+            setCamStatus(p.camFallback);
+            stream = await navigator.mediaDevices.getUserMedia({ audio:false, video:true });
+        }
+        video.srcObject = stream;
+        saveRecognitionRecord(useFrontCam ? '打开前置识别' : '打开后置识别');
+        video.muted = true;
+        video.playsInline = true;
+        video.style.transform = useFrontCam ? 'scaleX(-1)' : 'none';
+        await video.play();
+        resizeCanvas();
+        if(animId) cancelAnimationFrame(animId); animId = null;
+        loopFrame();
+        setCamStatus('');
+        updateCameraToggleButton();
+    }catch(err){
+        if(stream){
+            stream.getTracks().forEach(t => t.stop());
+            stream = null;
+        }
+        if(animId) cancelAnimationFrame(animId); animId = null;
+        const msg = p.camFailed + (err && err.message ? err.message : err);
+        setCamStatus(msg, 'error');
+        alert(msg);
+        updateCameraToggleButton();
+        console.error(err);
+    }
+}
+document.getElementById('openCam').onclick = startOrSwitchCamera;
+// 兼容旧切换按钮（已隐藏）
+document.getElementById('switchCam').onclick = startOrSwitchCamera;
+// 停止摄像头
+
+// ====================== 5. 取色工具 + 拍照固定目标色 ======================
+function sampleBoxAverage(box){
+    if(!stream || video.videoWidth === 0 || video.videoHeight === 0) return null;
+    const w = canvas.width;
+    const h = canvas.height;
+    const fW = video.videoWidth;
+    const fH = video.videoHeight;
+    const bx = box.x * w, by = box.y * h, bw = box.w * w, bh = box.h * h;
+    const sx = Math.max(0, Math.round(bx / w * fW));
+    const sy = Math.max(0, Math.round(by / h * fH));
+    const sw = Math.max(1, Math.round(bw / w * fW));
+    const sh = Math.max(1, Math.round(bh / h * fH));
+    const tempC = document.createElement('canvas');
+    const tempCtx = tempC.getContext('2d');
+    tempC.width = sw;
+    tempC.height = sh;
+    tempCtx.drawImage(video, sx, sy, sw, sh, 0, 0, sw, sh);
+    const imgData = tempCtx.getImageData(0,0,sw,sh).data;
+    let rSum=0,gSum=0,bSum=0,count=0;
+    for(let i=0;i<imgData.length;i+=4){
+        rSum+=imgData[i]; gSum+=imgData[i+1]; bSum+=imgData[i+2]; count++;
+    }
+    return {
+        r:Math.round(rSum/count),
+        g:Math.round(gSum/count),
+        b:Math.round(bSum/count)
+    };
+}
+
+const leftPreviewEls = { title:'targetPreviewTitle', color:'targetColorPreview', rgb:'targetRgbText' };
+const rightPreviewEls = { title:'currentPreviewTitle', color:'currentColorPreview', rgb:'currentRgbText' };
+function getTargetPreviewEls(){ return targetOnRight ? rightPreviewEls : leftPreviewEls; }
+function getCurrentPreviewEls(){ return targetOnRight ? leftPreviewEls : rightPreviewEls; }
+
+function setPreviewContent(els, titleText, rgb){
+    document.getElementById(els.title).innerText = titleText;
+    document.getElementById(els.color).style.background = `rgb(${rgb.r},${rgb.g},${rgb.b})`;
+    document.getElementById(els.rgb).innerText = `RGB(${rgb.r},${rgb.g},${rgb.b})`;
+}
+
+function updateTargetInputsAndPreview(rgb){
+    document.getElementById('rIn').value = rgb.r;
+    document.getElementById('gIn').value = rgb.g;
+    document.getElementById('bIn').value = rgb.b;
+    updateTargetPreview(rgb);
+}
+
+function updateTargetPreview(rgb){
+    const p = langPack[currentLang];
+    const titleText = targetLocked ? p.lockedTargetTitle : p.liveTargetTitle;
+    setPreviewContent(getTargetPreviewEls(), titleText, rgb);
+}
+
+function updateCurrentPreview(rgb){
+    const p = langPack[currentLang];
+    setPreviewContent(getCurrentPreviewEls(), p.currentLiveTitle, rgb);
+}
+
+function updatePreviewTitles(){
+    if(targetLocked) updateTargetPreview(targetRGB);
+    else updateTargetPreview(liveTargetRGB);
+    updateCurrentPreview(currentRGB);
+}
+
+function updateSwapUI(){
+    // 保持左右卡片在原位置，不移动卡片本身，只交换内容与识别逻辑
+    updatePreviewTitles();
+}
+
+function swapTargetCurrentPositions(){
+    targetOnRight = !targetOnRight;
+    updateSwapUI();
+    if(!targetLocked){
+        const sampledTarget = sampleBoxAverage(getTargetBox());
+        if(sampledTarget){
+            liveTargetRGB = sampledTarget;
+            updateTargetPreview(liveTargetRGB);
+        }
+    } else {
+        updateTargetPreview(targetRGB);
+    }
+    const sampledCurrent = sampleBoxAverage(getCurrentBox());
+    if(sampledCurrent){
+        currentRGB = sampledCurrent;
+        updateCurrentPreview(currentRGB);
+    }
+}
+
+function updateLockButton(){
+    const p = langPack[currentLang];
+    document.getElementById('lockTarget').innerText = targetLocked ? p.unlock : p.lock;
+}
+
+function toggleRatioFlip(id){
+    const card = document.getElementById(id);
+    if(card) card.classList.toggle('flipped');
+}
+window.toggleRatioFlip = toggleRatioFlip;
+
+function saveTargetCard(){
+    const compareTarget = targetLocked ? targetRGB : liveTargetRGB;
+    const record = {
+        time: new Date().toLocaleString(),
+        targetR: compareTarget.r,
+        targetG: compareTarget.g,
+        targetB: compareTarget.b,
+        currR: currentRGB.r,
+        currG: currentRGB.g,
+        currB: currentRGB.b,
+        deltaE: document.getElementById("deltaE").innerText
+    };
+    targetCards.unshift(record);
+    if(targetCards.length > 20) targetCards.pop();
+    localStorage.setItem("targetColorCards", JSON.stringify(targetCards));
+    renderTargetCards();
+}
+
+function renderTargetCards(){
+    const listWrap = document.getElementById("targetRecordList");
+    const p = langPack[currentLang];
+    if(targetCards.length === 0){
+        listWrap.innerHTML = `<div class="history-empty" style="grid-column:1/-1">${p.targetCardsEmpty}</div>`;
+        return;
+    }
+    listWrap.innerHTML = "";
+    targetCards.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "record-card";
+        div.innerHTML = `
+            <div class="record-swatch" style="background:rgb(${item.targetR},${item.targetG},${item.targetB})"></div>
+            <div class="record-time">${p.lockedAt}: ${item.time}</div>
+            <div class="record-meta">${p.targetLabel}: RGB(${item.targetR},${item.targetG},${item.targetB})</div>
+            <div class="record-meta">${p.currentLabel}: RGB(${item.currR},${item.currG},${item.currB})</div>
+            <div class="record-meta">${langPack[currentLang].matchScoreLabel}: ${item.deltaE}</div>
+        `;
+        listWrap.appendChild(div);
+    });
+}
+
+function saveMixHistory(){
+    const compareTarget = targetLocked ? targetRGB : liveTargetRGB;
+    const record = {
+        time:new Date().toLocaleString(),
+        targetR:compareTarget.r,targetG:compareTarget.g,targetB:compareTarget.b,
+        currR:currentRGB.r,currG:currentRGB.g,currB:currentRGB.b,
+        deltaE:document.getElementById("deltaE").innerText
+    };
+    mixHistory.unshift(record);
+    if(mixHistory.length>30) mixHistory.pop();
+    localStorage.setItem("colorHistory", JSON.stringify(mixHistory));
+    renderHistory();
+}
+
+function getNeedLabel(kind){
+    const zh = {red:'加红', yellow:'加黄', blue:'加蓝', green:'加绿', black:'加黑', white:'加白'};
+    const en = {red:'add red', yellow:'add yellow', blue:'add blue', green:'add green', black:'add black', white:'add white'};
+    return (currentLang === 'zh' ? zh : en)[kind] || kind;
+}
+
+function makeAddAction(kind, score){
+    return {
+        kind,
+        label:getNeedLabel(kind),
+        score: Math.abs(score)
+    };
+}
+
+function amountWord(score){
+    // score 现在用“需要增加的相对比例%”，不是 RGB 原始差值。
+    if(currentLang === 'zh'){
+        if(score >= 55) return '大量';
+        if(score >= 25) return '中量';
+        if(score >= 8) return '少量';
+        return '微量';
+    }else{
+        if(score >= 55) return 'large amount';
+        if(score >= 25) return 'medium amount';
+        if(score >= 8) return 'small amount';
+        return 'tiny amount';
+    }
+}
+
+function roleWord(index){
+    if(currentLang === 'zh') return ['主','次','辅'][index] || '辅';
+    return ['Main','Secondary','Support'][index] || 'Support';
+}
+
+function formatRoleAction(action, index){
+    const role = roleWord(index);
+    const amount = amountWord(action.score);
+    if(currentLang === 'zh'){
+        return `${role}：${amount}${action.label}`;
+    }
+    return `${role}: ${amount} ${action.label}`;
+}
+
+function getAdditiveNeeds(target, current){
+    // 这个函数专门计算“当前还需要增加什么颜色”，下面六个卡片的百分比也来自这里。
+    // 关键点：先把共同变亮/变暗的部分归到白/黑，不再把“变亮”误判成红、黄、蓝都要加。
+    const dr = target.r - current.r;
+    const dg = target.g - current.g;
+    const db = target.b - current.b;
+
+    const valueDiff = (dr + dg + db) / 3; // 共同明度差：>0 偏暗需要加白，<0 偏亮需要加黑
+    const rHue = dr - valueDiff;
+    const gHue = dg - valueDiff;
+    const bHue = db - valueDiff;
+
+    const targetMax = Math.max(target.r, target.g, target.b);
+    const targetMin = Math.min(target.r, target.g, target.b);
+    const targetNeutral = (targetMax - targetMin) < 22;
+    const bigValueGap = Math.abs(valueDiff) > 45;
+
+    const raw = { red:0, yellow:0, blue:0, black:0, white:0, green:0 };
+
+    if(valueDiff > 8) raw.white = valueDiff;
+    if(valueDiff < -8) raw.black = -valueDiff;
+
+    // 目标接近白/灰/黑，同时明度差距大时，只先处理黑白，不动红黄蓝绿。
+    if(!(targetNeutral && bigValueGap)){
+        // 用去掉明度后的色相残差判断颜色，不用原始 RGB 差值直接判断。
+        const redBias = rHue - Math.max(gHue, bHue, 0) * 0.25;
+        const yellowBias = ((rHue + gHue) / 2) - bHue;
+        const blueBias = bHue - ((rHue + gHue) / 2);
+        const greenBias = ((gHue + bHue) / 2) - rHue;
+
+        if(redBias > 10) raw.red = redBias;
+        if(yellowBias > 12) raw.yellow = yellowBias;
+        if(blueBias > 12) raw.blue = blueBias;
+        if(greenBias > 14) raw.green = greenBias;
+
+        // 明度差仍然很大时，色相只作为辅色，避免出现“加很多红/黄”的误导。
+        if(bigValueGap){
+            raw.red *= 0.35;
+            raw.yellow *= 0.35;
+            raw.blue *= 0.35;
+            raw.green *= 0.35;
+        }
+    }
+
+    Object.keys(raw).forEach(k=>{ if(raw[k] < 6) raw[k] = 0; });
+    const total = Object.values(raw).reduce((a,b)=>a+b,0);
+    const pct = { red:0, yellow:0, blue:0, black:0, white:0, green:0 };
+    if(total > 0){
+        Object.keys(raw).forEach(k=> pct[k] = raw[k] / total * 100);
+    }
+    return { raw, pct, valueDiff, targetNeutral, bigValueGap };
+}
+
+// 建议栏和下面六色百分比使用同一套“需要增加量”计算，避免建议和百分比不一致。
+function getToneSuggestions(target, current){
+    const allowBlue = isColorFlipped('blueFlipCard');
+    const allowGreen = isColorFlipped('greenFlipCard');
+    const needs = getAdditiveNeeds(target, current);
+
+    const status = [];
+    if(needs.pct.white > 0) status.push(currentLang==='zh' ? '当前偏暗，先提亮' : 'current color is too dark; lighten first');
+    if(needs.pct.black > 0) status.push(currentLang==='zh' ? '当前偏亮，先压暗' : 'current color is too bright; darken first');
+    if(needs.pct.red > 0) status.push(currentLang==='zh' ? '红色方向不足' : 'red direction is lacking');
+    if(needs.pct.yellow > 0) status.push(currentLang==='zh' ? '黄色方向不足' : 'yellow direction is lacking');
+    if(allowBlue && needs.pct.blue > 0) status.push(currentLang==='zh' ? '蓝色方向不足' : 'blue direction is lacking');
+    if(allowGreen && needs.pct.green > 0) status.push(currentLang==='zh' ? '绿色方向不足' : 'green direction is lacking');
+
+    const order = ['white','black','red','yellow','blue','green'];
+    const actions = order
+        .filter(k => needs.pct[k] > 0)
+        .filter(k => (k !== 'blue' || allowBlue) && (k !== 'green' || allowGreen))
+        .map(k => makeAddAction(k, needs.pct[k]))
+        .sort((a,b)=>b.score-a.score)
+        .slice(0,3);
+
+    const finalActions = actions.map((a, idx) => formatRoleAction(a, idx));
+    const mainKind = actions[0]?.kind;
+
+    return {
+        status: [...new Set(status)],
+        actions: finalActions,
+        orderedActions: actions,
+        valueFirst: mainKind === 'white' || mainKind === 'black',
+        needs
+    };
+}
+
+// 点击一次锁定目标色，再点一次恢复实时拍摄
+function keepCameraLive(){
+    if(stream && video){
+        video.play().catch(()=>{});
+        if(!animId){
+            loopFrame();
+        }
+    }
+}
+
+function toggleTargetLock(){
+    if(!targetLocked){
+        const captured = sampleBoxAverage(getTargetBox());
+        if(captured){
+            targetRGB = captured;
+        }else{
+            targetRGB = {
+                r: Number(document.getElementById('rIn').value)||0,
+                g: Number(document.getElementById('gIn').value)||0,
+                b: Number(document.getElementById('bIn').value)||0
+            };
+        }
+
+        targetLocked = true;
+        updateTargetInputsAndPreview(targetRGB);
+        updatePreviewTitles();
+        updateLockButton();
+        saveMixHistory();
+        saveTargetCard();
+
+        // 不用 alert，避免手机浏览器暂停摄像头。
+        setCamStatus('');
+        keepCameraLive();
+    }else{
+        targetLocked = false;
+
+        // 恢复后，目标色预览立即回到实时目标框颜色。
+        updateTargetPreview(liveTargetRGB);
+        updatePreviewTitles();
+        updateLockButton();
+
+        setCamStatus('');
+        keepCameraLive();
+    }
+}
+
+document.getElementById('lockTarget').onclick = toggleTargetLock;
+document.getElementById('swapTargetCurrentBtn').onclick = swapTargetCurrentPositions;
+
+// 手动改 RGB 时，直接更新锁定目标色的记录值
+['rIn','gIn','bIn'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', ()=>{
+        targetRGB = {
+            r: Math.max(0, Math.min(255, Number(document.getElementById('rIn').value)||0)),
+            g: Math.max(0, Math.min(255, Number(document.getElementById('gIn').value)||0)),
+            b: Math.max(0, Math.min(255, Number(document.getElementById('bIn').value)||0))
+        };
+        if(targetLocked){
+            updateTargetPreview(targetRGB);
+        }
+    });
+});
+
+// ====================== 6. 实时帧循环：当前色实时取样+ΔE+6色配比 ======================
+function loopFrame(){
+    if(!stream) return;
+    if(video.paused){ video.play().catch(()=>{}); }
+    animId = requestAnimationFrame(loopFrame);
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0,0,w,h);
+    const p = langPack[currentLang];
+
+    const targetBox = getTargetBox();
+    const tX = targetBox.x*w, tY=targetBox.y*h, tW=targetBox.w*w, tH=targetBox.h*h;
+    ctx.strokeStyle="#22dd22"; ctx.lineWidth=3; ctx.strokeRect(tX,tY,tW,tH);
+    ctx.fillStyle="#22dd22"; ctx.fillText(p.targetText, tX+5, tY+tH+18);
+
+    const currentBox = getCurrentBox();
+    const cX = currentBox.x*w, cY=currentBox.y*h, cW=currentBox.w*w, cH=currentBox.h*h;
+    ctx.strokeStyle="#ffaa22"; ctx.strokeRect(cX,cY,cW,cH);
+    ctx.fillStyle="#ffaa22"; ctx.fillText(p.currentText, cX+5, cY+cH+18);
+
+    const sampledTarget = sampleBoxAverage(getTargetBox());
+    if(sampledTarget){
+        liveTargetRGB = sampledTarget;
+        if(!targetLocked){
+            updateTargetPreview(liveTargetRGB);
+        }
+    }
+
+    const sampledCurrent = sampleBoxAverage(getCurrentBox());
+    if(!sampledCurrent) return;
+    currentRGB = sampledCurrent;
+    updateCurrentPreview(currentRGB);
+
+    const compareTarget = targetLocked ? targetRGB : liveTargetRGB;
+    const de = calcDeltaE(compareTarget.r,compareTarget.g,compareTarget.b, currentRGB.r,currentRGB.g,currentRGB.b);
+    const matchScore = getMatchScore(de);
+    document.getElementById("deltaE").innerText = matchScore;
+    document.getElementById("matchCircle").style.setProperty("--match-angle", `${Math.max(0, Math.min(100, matchScore)) * 3.6}deg`);
+
+    document.getElementById("matchDesc").innerText = getMatchDescText(matchScore);
+    const suggestionInfo = getToneSuggestions(compareTarget, currentRGB);
+    if(de < 3 || suggestionInfo.actions.length === 0){
+        setSuggestionLines(
+            currentLang === 'zh' ? '建议加：暂时不用加色' : 'Suggested add: no extra color needed for now',
+            currentLang === 'zh' ? '当前颜色已经接近目标色。' : 'The current color is already close to the target.'
+        );
+    }else{
+        const actions = suggestionInfo.actions;
+        setSuggestionLines(
+            currentLang === 'zh' ? `建议加：${actions.join('；')}` : `Suggested add: ${actions.join('; ')}`,
+            suggestionInfo.valueFirst
+                ? (currentLang === 'zh' ? '先把明度拉近，接近后再微调色相。' : 'Adjust value first; fine-tune hue after it gets closer.')
+                : (currentLang === 'zh' ? '按主、次、辅顺序添加，不要同时等量添加。' : 'Add in main, secondary, support order; do not add all equally.')
+        );
+    }
+
+    // 下面六个颜色卡片显示的是“当前还需要增加的颜色比例”，不是当前画面本身的 RGB 比例。
+    const needsForCards = getAdditiveNeeds(compareTarget, currentRGB).pct;
+    const redPct = +needsForCards.red.toFixed(0);
+    const yellowPct = +needsForCards.yellow.toFixed(0);
+    const bluePct = +needsForCards.blue.toFixed(0);
+    const greenPct = +needsForCards.green.toFixed(0);
+    const blackPct = +needsForCards.black.toFixed(0);
+    const whitePct = +needsForCards.white.toFixed(0);
+
+    const barWidth = v => Math.max(0, Math.min(100, v)).toFixed(0) + "%";
+    const showPct = v => v > 0 ? v.toFixed(0) + "%" : "0%";
+
+    document.getElementById("redRatio").innerText = showPct(redPct);
+    document.getElementById("redBar").style.width = barWidth(redPct);
+    document.getElementById("yellowRatio").innerText = showPct(yellowPct);
+    document.getElementById("yellowBar").style.width = barWidth(yellowPct);
+    document.getElementById("blueRatio").innerText = showPct(bluePct);
+    document.getElementById("blueBar").style.width = barWidth(bluePct);
+    document.getElementById("blackRatio").innerText = showPct(blackPct);
+    document.getElementById("blackBar").style.width = barWidth(blackPct);
+    document.getElementById("whiteRatio").innerText = showPct(whitePct);
+    document.getElementById("whiteBar").style.width = barWidth(whitePct);
+    document.getElementById("greenRatio").innerText = showPct(greenPct);
+    document.getElementById("greenBar").style.width = barWidth(greenPct);
+}
+
+// ====================== 7. 截图功能（画面+参数） ======================
+function drawRoundRect(ctx, x, y, w, h, r, fillStyle){
+    ctx.fillStyle = fillStyle;
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.lineTo(x+w-r, y);
+    ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+    ctx.lineTo(x+w, y+h-r);
+    ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+    ctx.lineTo(x+r, y+h);
+    ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+    ctx.lineTo(x, y+r);
+    ctx.quadraticCurveTo(x, y, x+r, y);
+    ctx.closePath();
+    ctx.fill();
+}
+
+function drawTextWrap(ctx, text, x, y, maxWidth, lineHeight){
+    const chars = String(text).split('');
+    let line = '';
+    for(let i=0; i<chars.length; i++){
+        const testLine = line + chars[i];
+        if(ctx.measureText(testLine).width > maxWidth && line){
+            ctx.fillText(line, x, y);
+            line = chars[i];
+            y += lineHeight;
+        }else{
+            line = testLine;
+        }
+    }
+    if(line) ctx.fillText(line, x, y);
+    return y;
+}
+
+function drawMiniRatio(ctx, label, value, x, y, w, color){
+    ctx.fillStyle = '#aaa';
+    ctx.font = '13px system-ui';
+    ctx.fillText(label, x, y);
+    ctx.fillStyle = '#60a5fa';
+    ctx.font = 'bold 18px system-ui';
+    ctx.fillText(value, x, y+25);
+    ctx.fillStyle = '#333';
+    ctx.fillRect(x, y+36, w, 5);
+    ctx.fillStyle = color;
+    const num = parseFloat(value) || 0;
+    ctx.fillRect(x, y+36, Math.max(4, Math.min(w, num * 30)), 5);
+}
+
+function takeFullScreenshot(){
+    const compareTarget = targetLocked ? targetRGB : liveTargetRGB;
+    const W = 1080;
+    const H = 1700;
+    snapCanvas.width = W;
+    snapCanvas.height = H;
+
+    snapCtx.fillStyle = '#11141b';
+    snapCtx.fillRect(0,0,W,H);
+
+    let y = 40;
+    snapCtx.fillStyle = '#fff';
+    snapCtx.font = 'bold 34px system-ui';
+    snapCtx.fillText(document.getElementById('pageTitle').innerText, 32, y);
+    y += 40;
+
+    snapCtx.fillStyle = '#9ca3af';
+    snapCtx.font = '20px system-ui';
+    snapCtx.fillText(new Date().toLocaleString(), 32, y);
+    y += 35;
+
+    // 摄像头画面
+    drawRoundRect(snapCtx, 32, y, W-64, 610, 18, '#000');
+    try{
+        if(video.videoWidth > 0){
+            snapCtx.drawImage(video, 32, y, W-64, 610);
+            snapCtx.drawImage(canvas, 32, y, W-64, 610);
+        }
+    }catch(e){}
+    y += 640;
+
+    // 建议栏
+    drawRoundRect(snapCtx, 32, y, W-64, 120, 16, '#1e2430');
+    snapCtx.fillStyle = '#ccc';
+    snapCtx.font = '24px system-ui';
+    snapCtx.fillText(`${langPack[currentLang].matchScoreLabel}: ${document.getElementById("deltaE").innerText}`, 56, y+36);
+    snapCtx.font = '22px system-ui';
+    drawTextWrap(snapCtx, document.getElementById('suggestMain').innerText, 56, y+75, W-112, 28);
+    drawTextWrap(snapCtx, document.getElementById('suggestSub').innerText, 56, y+103, W-112, 28);
+    y += 170;
+
+    // 目标 / 当前色
+    const cardW = (W-80)/2;
+    drawRoundRect(snapCtx, 32, y, cardW, 140, 16, '#1e2430');
+    drawRoundRect(snapCtx, 48, y+50, cardW-32, 48, 10, `rgb(${compareTarget.r},${compareTarget.g},${compareTarget.b})`);
+    snapCtx.fillStyle = '#ccc';
+    snapCtx.font = '20px system-ui';
+    snapCtx.fillText(document.getElementById('targetPreviewTitle').innerText, 48, y+32);
+    snapCtx.fillStyle = '#aaa';
+    snapCtx.font = '18px system-ui';
+    snapCtx.fillText(`RGB(${compareTarget.r},${compareTarget.g},${compareTarget.b})`, 48, y+125);
+
+    drawRoundRect(snapCtx, 48+cardW, y, cardW, 140, 16, '#1e2430');
+    drawRoundRect(snapCtx, 64+cardW, y+50, cardW-32, 48, 10, `rgb(${currentRGB.r},${currentRGB.g},${currentRGB.b})`);
+    snapCtx.fillStyle = '#ccc';
+    snapCtx.font = '20px system-ui';
+    snapCtx.fillText(document.getElementById('currentPreviewTitle').innerText, 64+cardW, y+32);
+    snapCtx.fillStyle = '#aaa';
+    snapCtx.font = '18px system-ui';
+    snapCtx.fillText(`RGB(${currentRGB.r},${currentRGB.g},${currentRGB.b})`, 64+cardW, y+125);
+    y += 175;
+
+    // 比例
+    drawRoundRect(snapCtx, 32, y, W-64, 240, 16, '#1e2430');
+    snapCtx.fillStyle = '#fff';
+    snapCtx.font = 'bold 24px system-ui';
+    snapCtx.fillText(currentLang==='zh' ? '颜料建议' : 'Mix suggestion', 56, y+35);
+    const labels = [
+        ['红', document.getElementById('redRatio').innerText, '#ef4444'],
+        ['黄', document.getElementById('yellowRatio').innerText, '#eab308'],
+        ['蓝', document.getElementById('blueRatio').innerText, '#3b82f6'],
+        ['绿', document.getElementById('greenRatio').innerText, '#22c55e'],
+        ['黑', document.getElementById('blackRatio').innerText, '#111'],
+        ['白', document.getElementById('whiteRatio').innerText, '#f1f1f1']
+    ];
+    labels.forEach((it, i)=>{
+        const col = i % 3;
+        const row = Math.floor(i / 3);
+        drawMiniRatio(snapCtx, it[0], it[1], 56 + col*330, y+75 + row*82, 240, it[2]);
+    });
+    y += 275;
+
+    // 最近目标记录卡片
+    drawRoundRect(snapCtx, 32, y, W-64, 240, 16, '#1e2430');
+    snapCtx.fillStyle = '#fff';
+    snapCtx.font = 'bold 24px system-ui';
+    snapCtx.fillText(langPack[currentLang].targetCardsTitle, 56, y+35);
+    const latest = targetCards.slice(0,2);
+    if(latest.length === 0){
+        snapCtx.fillStyle = '#777';
+        snapCtx.font = '20px system-ui';
+        snapCtx.fillText(langPack[currentLang].targetCardsEmpty, 56, y+85);
+    }else{
+        latest.forEach((item, idx)=>{
+            const x = 56 + idx*500;
+            drawRoundRect(snapCtx, x, y+60, 460, 150, 14, '#151b24');
+            drawRoundRect(snapCtx, x+16, y+76, 428, 42, 10, `rgb(${item.targetR},${item.targetG},${item.targetB})`);
+            snapCtx.fillStyle = '#c9d1de';
+            snapCtx.font = '18px system-ui';
+            snapCtx.fillText(`RGB(${item.targetR},${item.targetG},${item.targetB})`, x+16, y+145);
+            snapCtx.fillText(`${langPack[currentLang].matchScoreLabel}: ${item.deltaE}`, x+16, y+175);
+            snapCtx.fillStyle = '#8b94a7';
+            snapCtx.font = '14px system-ui';
+            snapCtx.fillText(item.time, x+16, y+198);
+        });
+    }
+
+    const link = document.createElement("a");
+    link.download = `HomePieceHealer_Full_${new Date().getTime()}.png`;
+    link.href = snapCanvas.toDataURL("image/png");
+    link.click();
+    alert(langPack[currentLang].fullShotSuccess);
+}
+document.getElementById("snapShotMain").onclick = takeFullScreenshot;
+document.getElementById("snapShot").onclick = takeFullScreenshot;
+
+// ====================== 8. 调色预设弹窗管理 ======================
+const modal = document.getElementById("presetModal");
+document.getElementById("openPresetModal").onclick = ()=>{
+    modal.style.display="flex";
+    renderPresetList();
+}
+document.getElementById("closePresetModal").onclick = ()=> modal.style.display="none";
+// 渲染预设列表
+function renderPresetList(){
+    const listWrap = document.getElementById("presetList");
+    if(mixPresets.length===0){
+        listWrap.innerHTML = `<div style="text-align:center;color:#777;padding:10px">${langPack[currentLang].emptyPreset}</div>`;
+        return;
+    }
+    listWrap.innerHTML = "";
+    mixPresets.forEach((item,idx)=>{
+        const div = document.createElement("div");
+        div.className="preset-item";
+        div.innerHTML = `
+            <div class="preset-name">${item.name}<br><small>RGB(${item.r},${item.g},${item.b})</small></div>
+            <div style="display:flex;gap:6px">
+                <button style="background:#2563eb;padding:4px 8px;border:none;border-radius:4px" data-load="${idx}">${currentLang==="zh"?"加载":"Load"}</button>
+                <button class="preset-del" data-del="${idx}">${currentLang==="zh"?"删":"Del"}</button>
+            </div>
+        `;
+        listWrap.appendChild(div);
+    });
+    // 加载预设
+    listWrap.querySelectorAll("[data-load]").forEach(btn=>{
+        btn.onclick = ()=>{
+            const idx = Number(btn.dataset.load);
+            const p = mixPresets[idx];
+            document.getElementById("rIn").value = p.r;
+            document.getElementById("gIn").value = p.g;
+            document.getElementById("bIn").value = p.b;
+            targetRGB = {r:p.r,g:p.g,b:p.b};
+            document.getElementById("targetColorPreview").style.background = `rgb(${p.r},${p.g},${p.b})`;
+            document.getElementById("targetRgbText").innerText = `RGB(${p.r},${p.g},${p.b})`;
+            modal.style.display="none";
+        }
+    });
+    // 删除预设
+    listWrap.querySelectorAll(".preset-del").forEach(btn=>{
+        btn.onclick = ()=>{
+            if(confirm(langPack[currentLang].delConfirm)){
+                const idx = Number(btn.dataset.del);
+                mixPresets.splice(idx,1);
+                localStorage.setItem("colorPresets", JSON.stringify(mixPresets));
+                renderPresetList();
+            }
+        }
+    });
+}
+// 保存当前为新预设
+document.getElementById("saveNewPreset").onclick = ()=>{
+    const name = document.getElementById("newPresetName").value.trim();
+    if(!name){
+        alert(langPack[currentLang].savePresetEmpty);
+        return;
+    }
+    mixPresets.push({
+        name,
+        r:targetRGB.r, g:targetRGB.g, b:targetRGB.b
+    });
+    localStorage.setItem("colorPresets", JSON.stringify(mixPresets));
+    document.getElementById("newPresetName").value = "";
+    renderPresetList();
+}
+
+// ====================== 9. 历史记录面板 ======================
+function renderHistory(){
+    const listWrap = document.getElementById("historyList");
+    if(mixHistory.length===0){
+        listWrap.innerHTML = `<div class="history-empty">${langPack[currentLang].emptyHistory}</div>`;
+        return;
+    }
+    listWrap.innerHTML = "";
+    mixHistory.forEach(item=>{
+        const div = document.createElement("div");
+        div.className="history-item";
+        div.innerHTML = `
+            <div>${item.time}</div>
+            <div>${currentLang==="zh"?"目标":"Target"}:RGB(${item.targetR},${item.targetG},${item.targetB})</div>
+            <div>${currentLang==="zh"?"当前":"Current"}:RGB(${item.currR},${item.currG},${item.currB})</div>
+            <div>${langPack[currentLang].matchScoreLabel}:${item.deltaE}</div>
+        `;
+        listWrap.appendChild(div);
+    })
+}
+// 初始化渲染历史
+renderHistory();
+renderRecognitionRecords();
+
+document.getElementById('navSample')?.addEventListener('click', e=>{
+    e.preventDefault();
+    setActiveNav('navSample');
+    renderTargetCards();
+    showPanel('targetRecordPanel');
+});
+document.getElementById('navRecord')?.addEventListener('click', e=>{
+    e.preventDefault();
+    setActiveNav('navRecord');
+    renderRecognitionRecords();
+    showPanel('recognitionPanel');
+});
+document.getElementById('navMine')?.addEventListener('click', e=>{
+    e.preventDefault();
+    setActiveNav('navMine');
+    renderRecognitionRecords();
+    showPanel('recognitionPanel');
+});
+document.getElementById('navSuggest')?.addEventListener('click', e=>{
+    setActiveNav('navSuggest');
+    hideAllPanels();
+    // 新西兰区号 +64，手机号码去掉前导 0：02902603622 -> +642902603622
+    window.location.href = 'tel:+642902603622';
+});
+document.getElementById('navWorkbench')?.addEventListener('click', e=>{
+    e.preventDefault();
+    setActiveNav('navWorkbench');
+    hideAllPanels();
+    window.scrollTo({top:0, behavior:'smooth'});
+});
+
+renderTargetCards();
+updatePreviewTitles();
+updateLockButton();
+updateCameraToggleButton();
+document.getElementById("matchDesc").innerText = langPack[currentLang].matchNotStarted;
+document.getElementById("suggestMain").innerText = langPack[currentLang].suggestInitMain;
+document.getElementById("suggestSub").innerText = langPack[currentLang].suggestInitSub;
+updateTargetInputsAndPreview(targetRGB);
+updateCurrentPreview(currentRGB);
+</script>
+</body>
+</html>
